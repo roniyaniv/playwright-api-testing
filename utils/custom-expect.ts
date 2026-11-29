@@ -1,5 +1,6 @@
 import { expect as baseExpect } from '@playwright/test';
 import { APILogger } from './logger';
+import { validateSchema } from './schema-validator';
 
 let apiLogger: APILogger
 
@@ -8,6 +9,7 @@ declare global {
     interface Matchers<R, T>{
       shouldEqual(expected: T): R
       shouldBeLessThanOrEqual(expected: T): R
+      toMatchSchema(dirName: string, fileName: string, shouldCreateSchema?: boolean): Promise<R>
     }
   }
 }
@@ -17,6 +19,30 @@ export const setCustomExpectLogger = (logger: APILogger) => {
 }
 
 export const expect = baseExpect.extend({
+
+  // change shouldCreateSchema default to `true` to recreate all schemas
+  async toMatchSchema(received: any, dirName: string, fileName: string, shouldCreateSchema: boolean = false) {
+
+    let pass: boolean;
+    let logs: string = ''
+    let message: string = ''
+
+    try {
+      await validateSchema(dirName, fileName, received, shouldCreateSchema)
+      pass = true;
+      message = `Schema validation passed`
+    } catch (e: any) {
+      pass = false;
+      const logs = apiLogger.getRecentLogs()
+      message = `${e.message}\n\nRecent API Activity: \n${logs}` 
+    }
+
+    return {
+      message: () => message,
+      pass,
+    };
+
+  },
 
   async shouldEqual(received: any, expected: any) {
 

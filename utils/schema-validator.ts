@@ -2,11 +2,17 @@ import fs from 'fs/promises'
 import path from 'path'
 import { Ajv } from 'ajv'
 
+import { createSchema } from 'genson-js';
+
 const SCHEMA_BASE_PATH = './response-schemas'
 const ajv = new Ajv({ allErrors: true })
 
-export async function validateSchema(dirName: string, fileName: string, jsonObject: object) {
+
+export async function validateSchema(dirName: string, fileName: string, jsonObject: object, shouldCreateSchema: boolean = false) {
   const schemaPath = path.join(SCHEMA_BASE_PATH, dirName, `${fileName}_schema.json`)
+
+  if (shouldCreateSchema) await generateSchema(jsonObject, schemaPath)
+
   const schema = await loadSchema(schemaPath)
   console.log(schema);
 
@@ -14,12 +20,12 @@ export async function validateSchema(dirName: string, fileName: string, jsonObje
 
   const valid = validate(jsonObject)
   if (!valid) {
-    throw new Error(`Schema validation failed: ${fileName}_schema.json\n` + 
+    throw new Error(`Schema validation failed: ${fileName}_schema.json\n` +
       `${JSON.stringify(validate.errors, null, 4)}\n\n` +
       `Actual response body:\n` +
       `${JSON.stringify(jsonObject, null, 4)}`
     )
-  } 
+  }
 
 }
 
@@ -31,4 +37,17 @@ async function loadSchema(schemaPath: string) {
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(`Failed to read schema file at: ${schemaPath}. Error: ${message}`)
   }
+}
+
+async function generateSchema(jsonObject: object, schemaPath: string) {
+    try {
+      console.log(`Generating new schema for: ${schemaPath}`);
+      const generatedSchema = createSchema(jsonObject);
+      await fs.mkdir(path.dirname(schemaPath), { recursive: true })
+      await fs.writeFile(schemaPath, JSON.stringify(generatedSchema, null, 4))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(`Failed to create JSON schema file: ${message}`)
+    }
+ 
 }
