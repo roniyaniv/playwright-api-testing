@@ -1,12 +1,13 @@
 import fs from 'fs/promises'
 import path from 'path'
 import { Ajv } from 'ajv'
+import addFormats from 'ajv-formats'
 
 import { createSchema } from 'genson-js';
 
 const SCHEMA_BASE_PATH = './response-schemas'
 const ajv = new Ajv({ allErrors: true })
-
+addFormats(ajv)
 
 export async function validateSchema(dirName: string, fileName: string, jsonObject: object, shouldCreateSchema: boolean = false) {
   const schemaPath = path.join(SCHEMA_BASE_PATH, dirName, `${fileName}_schema.json`)
@@ -43,6 +44,12 @@ async function generateSchema(jsonObject: object, schemaPath: string) {
     try {
       console.log(`Generating new schema for: ${schemaPath}`);
       const generatedSchema = createSchema(jsonObject);
+
+      // OPTION HERE
+      // since we're using ajv-formats: 
+      // add additional fields to schema to define format for fields 
+      // (date-time, uuid etc instead of simple 'string')
+
       await fs.mkdir(path.dirname(schemaPath), { recursive: true })
       await fs.writeFile(schemaPath, JSON.stringify(generatedSchema, null, 4))
     } catch (error) {
