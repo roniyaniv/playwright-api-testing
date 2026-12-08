@@ -25,12 +25,14 @@ import { expect } from '../utils/custom-expect'
 
     console.log(newUserResponse)
 
+    await expect(newUserResponse).toMatchSchema('users', 'POST_users_422')
+
     if (usernameErrorMessage !== '') {
       // console.log(newUserResponse.errors.username[0])
       await expect(newUserResponse.errors.username[0]).shouldEqual(usernameErrorMessage)
 
     } else {
-      await expect(newUserResponse.errors).not.toHaveProperty(username)
+      await expect(newUserResponse.errors).not.toHaveProperty('username')
     }
   })
 })

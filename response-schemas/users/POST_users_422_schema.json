@@ -1,0 +1,38 @@
+{
+    "type": "object",
+    "properties": {
+        "errors": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "username": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "password": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                }
+            },
+            "required": [
+                "email",
+                "password"
+            ]
+        }
+    },
+    "required": [
+        "errors"
+    ]
+}

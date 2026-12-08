@@ -62,6 +62,8 @@ test('Create, Update and Delete article', async ({ api }) => {
     .body(requestPayload)
     .postRequest(201)
 
+  await expect(createArticleResponse).toMatchSchema('articles', 'POST_articles')
+
   expect(createArticleResponse.article.title).toEqual(requestPayload.article.title)
 
   const updateArticleRequestPayload = {
@@ -70,7 +72,10 @@ test('Create, Update and Delete article', async ({ api }) => {
       slug: createArticleResponse.article.slug,
     },
   };
-  updateArticleRequestPayload.article.tagList = createArticleResponse.article.tagList.push(faker.lorem.words({ min: 1, max: 3 }).split(' ')) // tagList expects an array
+  updateArticleRequestPayload.article.tagList = [
+    ...createArticleResponse.article.tagList,
+    ...faker.lorem.words({ min: 1, max: 3 }).split(' '),
+  ] // tagList expects an array
 
   const updateArticleResponse = await api
     .path(`/articles/${createArticleResponse.article.slug}`)

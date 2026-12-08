@@ -17,7 +17,10 @@
                     "type": "string"
                 },
                 "tagList": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "createdAt": {
                     "type": "string"
