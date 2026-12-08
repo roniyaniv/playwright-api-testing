@@ -16,15 +16,17 @@ test('Get articles', async ({ api }) => {
   // console.log(response);
 })
 
+
+
 test('Get tags', async ({ api }) => {
   const response = await api
     .path('/tags')
-    .getRequest(200)
+    .getRequest(200);
 
-  await expect(response).toMatchSchema('tags', 'GET_tags')
+  await expect(response).toMatchSchema('tags', 'GET_tags');
   expect(response.tags[0]).shouldEqual('Test');
-  expect(response.tags.length <= 10)
-});
+  expect(response.tags.length).shouldBeLessThanOrEqual(10);
+})
 
 
 
