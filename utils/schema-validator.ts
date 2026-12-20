@@ -44,11 +44,7 @@ async function generateSchema(jsonObject: object, schemaPath: string) {
     try {
       console.log(`Generating new schema for: ${schemaPath}`);
       const generatedSchema = createSchema(jsonObject);
-
-      // OPTION HERE
-      // since we're using ajv-formats: 
-      // add additional fields to schema to define format for fields 
-      // (date-time, uuid etc instead of simple 'string')
+      addKnownPropertyFormats(generatedSchema);
 
       await fs.mkdir(path.dirname(schemaPath), { recursive: true })
       await fs.writeFile(schemaPath, JSON.stringify(generatedSchema, null, 4))
@@ -57,4 +53,36 @@ async function generateSchema(jsonObject: object, schemaPath: string) {
       throw new Error(`Failed to create JSON schema file: ${message}`)
     }
  
+}
+
+function addKnownPropertyFormats(schema: unknown): void {
+  if (Array.isArray(schema)) {
+    schema.forEach(addKnownPropertyFormats)
+    return
+  }
+
+  if (!isRecord(schema)) return
+
+  const properties = schema.properties
+
+  if (isRecord(properties)) {
+    for (const [propertyName, propertySchema] of Object.entries(properties)) {
+      if (isRecord(propertySchema)) {
+        const format = propertyFormats[propertyName]
+        if (format) propertySchema.format = format
+      }
+    }
+  }
+
+  Object.values(schema).forEach(addKnownPropertyFormats)
+}
+
+const propertyFormats: Record<string, string> = {
+  createdAt: 'date-time',
+  updatedAt: 'date-time',
+  image: 'uri',
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

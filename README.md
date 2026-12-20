@@ -143,6 +143,7 @@ expect(response.article.title).shouldEqual(requestPayload.article.title)
 ```
 
 Schemas are stored under `response-schemas/<resource>/` and named with a `_schema.json` suffix.
+Generated schemas add AJV formats for known response properties: `createdAt` and `updatedAt` use `date-time`, while `image` uses `uri`.
 
 For example:
 

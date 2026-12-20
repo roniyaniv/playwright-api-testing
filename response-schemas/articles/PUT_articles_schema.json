@@ -23,10 +23,12 @@
                     }
                 },
                 "createdAt": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "date-time"
                 },
                 "updatedAt": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "date-time"
                 },
                 "favorited": {
                     "type": "boolean"
@@ -44,7 +46,8 @@
                             "type": "null"
                         },
                         "image": {
-                            "type": "string"
+                            "type": "string",
+                            "format": "uri"
                         },
                         "following": {
                             "type": "boolean"
