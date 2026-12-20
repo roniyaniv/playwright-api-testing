@@ -23,8 +23,6 @@ import { expect } from '../utils/custom-expect'
       .clearAuth()
       .postRequest(422)
 
-    console.log(newUserResponse)
-
     await expect(newUserResponse).toMatchSchema('users', 'POST_users_422')
 
     if (usernameErrorMessage !== '') {

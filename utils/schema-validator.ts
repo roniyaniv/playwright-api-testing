@@ -2,6 +2,7 @@ import fs from 'fs/promises'
 import path from 'path'
 import { Ajv } from 'ajv'
 import addFormats from 'ajv-formats'
+import { redactSensitiveData } from './logger'
 
 import { createSchema } from 'genson-js';
 
@@ -15,7 +16,6 @@ export async function validateSchema(dirName: string, fileName: string, jsonObje
   if (shouldCreateSchema) await generateSchema(jsonObject, schemaPath)
 
   const schema = await loadSchema(schemaPath)
-  console.log(schema);
 
   const validate = ajv.compile(schema)
 
@@ -24,7 +24,7 @@ export async function validateSchema(dirName: string, fileName: string, jsonObje
     throw new Error(`Schema validation failed: ${fileName}_schema.json\n` +
       `${JSON.stringify(validate.errors, null, 4)}\n\n` +
       `Actual response body:\n` +
-      `${JSON.stringify(jsonObject, null, 4)}`
+      `${JSON.stringify(redactSensitiveData(jsonObject), null, 4)}`
     )
   }
 

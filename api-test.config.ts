@@ -13,7 +13,7 @@ const config = {
 if (env === 'prod') {
   
   if (!process.env.USER_EMAIL_PROD || !process.env.USER_PASSWORD_PROD) {
-    throw Error('Missing environment variables: PROD_USER_EMAIL or PROD_USER_PASSWORD')
+    throw Error('Missing environment variables: USER_EMAIL_PROD or USER_PASSWORD_PROD')
   }
 
   config.apiUrl = process.env.BASE_URL_PROD || process.env.BASE_URL
